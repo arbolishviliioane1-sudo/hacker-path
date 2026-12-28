@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hacker Path: cybersecurity from zero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0b1a; --panel:#171432; --hover:#221e45; --line:#2e2a52; --text:#f2eefc; --muted:#a39bd0; --mint:#5ef2c2; --coral:#ff7a59; --violet:#a78bfa; --gold:#ffd166; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; display:grid; grid-template-columns:320px 1fr; min-height:100vh; }
+  aside { background:linear-gradient(180deg,#171432,#0d0b1a); border-right:1px solid var(--line); padding:22px 12px; overflow:auto; max-height:100vh; position:sticky; top:0; }
+  .root { font-family:"Space Grotesk", sans-serif; font-size:30px; font-weight:700; margin:0 8px; color:var(--gold); }
+  .overall { color:var(--muted); font-size:12px; padding:0 8px; margin:4px 0 16px; }
+  ul, ol { margin:0; padding:0; }
+  ul { list-style:none; }
+  a { color:var(--mint); }
+  .row { display:flex; align-items:center; gap:6px; width:100%; text-align:left; background:none; border:0; color:inherit; font:inherit; padding:5px 8px; cursor:pointer; border-radius:6px; }
+  .row:hover, .row:focus-visible, .opt:focus-visible, .item:focus-visible, .nav button:focus-visible { background:var(--hover); outline:none; }
+  .row.active { background:var(--hover); color:var(--gold); }
+  .row.file { color:#d9d3f5; }
+  .lv { font-size:10px; padding:1px 6px; border-radius:99px; border:1px solid; white-space:nowrap; }
+  .lv.beginner { color:var(--mint); border-color:var(--mint); }
+  .lv.intermediate { color:var(--violet); border-color:var(--violet); }
+  .lv.advanced { color:var(--coral); border-color:var(--coral); }
+  .count { margin-left:auto; color:var(--muted); font-size:12px; }
+  main { padding:44px clamp(20px,5vw,64px); max-width:920px; width:100%; }
+  .crumb { color:var(--violet); font-size:13px; word-break:break-all; }
+  h1 { font-family:"Space Grotesk", sans-serif; font-size:38px; font-weight:700; margin:8px 0 8px; line-height:1.1; }
+  h3 { font-family:"Space Grotesk", sans-serif; font-size:18px; margin:30px 0 10px; color:var(--mint); }
+  .desc { margin:0 0 22px; max-width:68ch; color:#d9d3f5; }
+  .bar { height:10px; background:var(--line); border-radius:99px; margin:0 0 10px; overflow:hidden; }
+  .bar > span { display:block; height:100%; background:linear-gradient(90deg,var(--mint),var(--gold),var(--coral)); width:0; transition:width .5s ease; }
+  .badge { color:var(--gold); font-size:14px; min-height:1.6em; margin:0 0 20px; }
+  .list { border-top:1px solid var(--line); }
+  .item { display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; background:none; border:0; border-bottom:1px solid var(--line); color:inherit; font:inherit; text-align:left; padding:14px 4px; cursor:pointer; }
+  .item:hover { color:var(--coral); }
+  .state { font-size:12px; white-space:nowrap; color:var(--muted); }
+  .state.done { color:var(--mint); }
+  ol.steps { counter-reset:s; list-style:none; }
+  ol.steps li { counter-increment:s; position:relative; padding:8px 0 8px 40px; border-bottom:1px dashed var(--line); }
+  ol.steps li::before { content:counter(s); position:absolute; left:0; top:8px; width:28px; height:28px; border-radius:50%; background:var(--coral); color:var(--bg); display:grid; place-items:center; font-weight:700; font-size:13px; }
+  ul.plain li { padding:7px 0; border-bottom:1px dashed var(--line); }
+  dl.info { display:grid; grid-template-columns:160px 1fr; gap:10px 16px; margin:0; padding:16px; background:var(--panel); border-radius:12px; border:1px solid var(--line); }
+  dl.info dt { color:var(--violet); }
+  dl.info dd { margin:0; }
+  .quiz { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .qbox { padding:4px 0 14px; border-bottom:1px dashed var(--line); margin-bottom:14px; }
+  .qbox:last-of-type { border-bottom:0; margin-bottom:0; }
+  .qbox p { margin:0 0 10px; font-weight:500; }
+  .opt { display:block; width:100%; text-align:left; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:6px 0; font:inherit; cursor:pointer; }
+  .opt:hover:not(:disabled) { border-color:var(--gold); }
+  .opt:disabled { cursor:default; }
+  .opt.right { border-color:var(--mint); color:var(--mint); }
+  .opt.wrong { border-color:var(--coral); color:var(--coral); }
+  .feedback { min-height:1.6em; margin-top:12px; color:var(--gold); }
+  textarea { width:100%; min-height:150px; resize:vertical; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:12px 14px; font:inherit; }
+  textarea:focus { outline:2px solid var(--gold); }
+  .nav { margin-top:28px; display:flex; gap:12px; flex-wrap:wrap; }
+  .nav button { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 14px; font:inherit; cursor:pointer; }
+  .nav button:hover { border-color:var(--mint); }
+  .term { background:#070612; border:1px solid var(--line); border-radius:12px; padding:14px; margin:0 0 24px; }
+  .term .out { margin:0 0 10px; white-space:pre-wrap; min-height:8em; max-height:260px; overflow:auto; color:var(--mint); font:inherit; }
+  .term .line { display:flex; gap:8px; align-items:center; }
+  .term .prompt { color:var(--gold); white-space:nowrap; }
+  .term input { flex:1; background:none; border:0; color:var(--mint); font:inherit; outline:none; }
+  @media (max-width:760px) { body { grid-template-columns:1fr; } aside { position:static; max-height:45vh; border-right:0; } dl.info { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<aside>
+  <p class="root">/hacker-path</p>
+  <p class="overall"><a href="index.html">← Home</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a></p>
+  <p class="overall" id="overall"></p>
+  <ul id="tree"></ul>
+</aside>
+<main id="main"></main>
+
+<script>
+// Free sources only. Each topic shows three of these.
+const SRC = {
+  lj:      ["Linux Journey (free, beginner)", "https://linuxjourney.com"],
+  bandit:  ["OverTheWire Bandit (free terminal games)", "https://overthewire.org/wargames/bandit/"],
+  man:     ["man7.org: Linux man pages (free reference)", "https://man7.org/linux/man-pages/"],
+  explain: ["explainshell.com (paste a command, read each part)", "https://explainshell.com"],
+  bash:    ["Bash Guide for Beginners (Wooledge, free)", "https://mywiki.wooledge.org/BashGuide"],
+  gnubash: ["GNU Bash Manual (free)", "https://www.gnu.org/software/bash/manual/"],
+  thm:     ["TryHackMe: free rooms and the Pre Security path", "https://tryhackme.com"],
+  htba:    ["Hack The Box Academy: free Tier 0 modules", "https://academy.hackthebox.com"],
+  nmapbk:  ["Nmap Network Scanning (free book)", "https://nmap.org/book/"],
+  messer:  ["Professor Messer: free Network+ videos", "https://www.professormesser.com"],
+  netacad: ["Cisco Networking Academy (free courses)", "https://www.netacad.com"],
+  cfl:     ["Cloudflare Learning Center (free articles)", "https://www.cloudflare.com/learning/"],
+  wshark:  ["Wireshark documentation (free)", "https://www.wireshark.org/docs/"],
+  pytut:   ["Official Python tutorial (free)", "https://docs.python.org/3/tutorial/"],
+  atbs:    ["Automate the Boring Stuff with Python (free book)", "https://automatetheboringstuff.com"],
+  cs50p:   ["CS50's Intro to Programming with Python (free, Harvard)", "https://cs50.harvard.edu/python/"],
+  owasp:   ["OWASP Top Ten (free)", "https://owasp.org/www-project-top-ten/"],
+  portsw:  ["PortSwigger Web Security Academy (free)", "https://portswigger.net/web-security"],
+  cve:     ["CVE Program (free database)", "https://www.cve.org"],
+  gtfo:    ["GTFOBins (free Linux privilege reference)", "https://gtfobins.github.io"],
+  osintf:  ["OSINT Framework (free map of tools)", "https://www.osintframework.com"],
+  bellin:  ["Bellingcat (free guides)", "https://www.bellingcat.com"],
+  sherlk:  ["Sherlock project (free, GitHub)", "https://github.com/sherlock-project/sherlock"],
+  gsearch: ["Google search help: advanced operators (free)", "https://support.google.com/websearch/answer/2466433"],
+  vbox:    ["VirtualBox (free virtual machine software)", "https://www.virtualbox.org"],
+  kali:    ["Kali Linux documentation (free)", "https://www.kali.org/docs/"],
+  meta2:   ["Metasploitable 2 (free, intentionally vulnerable practice target)", "https://docs.rapid7.com/metasploit/metasploitable-2/"],
+  nc:      ["NetworkChuck: home lab videos (YouTube)", "https://www.youtube.com/@NetworkChuck"]
+};
+
+const TIPS = [
+  "Type every command yourself. Copying and pasting teaches much less.",
+  "Do one small lab every day, even if it is only 20 minutes.",
+  "Write notes in your own words, and keep a list of commands you can now use without looking.",
+  "When you get stuck, try for 30 minutes, then read a writeup of the room and redo it the next day.",
+  "Learn in this order: Linux, networking, Python, then hacking. Hacking tools make far more sense once you know the first three."
+];
+const VIDEOS = [
+  ["NetworkChuck (networking, home labs, beginner hacking)", "https://www.youtube.com/@NetworkChuck"],
+  ["CS50's Introduction to Programming with Python (Harvard, free)", "https://www.youtube.com/@cs50"],
+  ["freeCodeCamp (full Python and Linux courses)", "https://www.youtube.com/@freecodecamp"],
+  ["Learn Linux TV (Linux basics and servers)", "https://www.youtube.com/@LearnLinuxtv"],
+  ["John Hammond (CTFs and Linux)", "https://www.youtube.com/@_JohnHammond"],
+  ["IppSec (detailed Hack The Box walkthroughs)", "https://www.youtube.com/@ippsec"],
+  ["Professor Messer (free certification courses)", "https://www.youtube.com/@professormesser"]
+];
+
+const TREE = {
+  name: "hacker-path",
+  desc: "Start here: open linux, then file-system, and go through the topics in order. A course from zero to standard hacker. Each folder is an area of study. Read the beginner guide, use the three free sources, then answer both test questions. A topic is only complete when both answers are right.",
+  tips: TIPS, videos: VIDEOS,
+  roadmap: [
+    "Weeks 1–5: Linux, the terminal, and how the file system works",
+    "Weeks 6–10: Networking (IP, ports, DNS, HTTP, Wireshark)",
+    "Weeks 11–16: Python and bash automation",
+    "Weeks 17–26: Hacking labs (recon, scanning, web basics, privilege escalation)",
+    "Alongside: OSINT, one topic a week",
+    "Side quests (any time after week 5): virtual machines and a home lab",
+    "Ongoing: free TryHackMe and Hack The Box rooms, then CTFs"
+  ],
+  children: [
+    { name: "linux", level: "beginner", desc: "The command line and the file system. Almost every security tool runs on Linux.", when: "Weeks 1–5, about 1 hour a day", certs: "LPIC-1, Linux Foundation LFCS, CompTIA Linux+", apply: "Help-desk and system administration jobs, running your own lab machines.", children: [
+      { name: "file-system", level: "beginner", desc: "Where things live and who may touch them.", terminal: true, topics: [
+        { slug: "directory-tree", title: "The directory tree", body: "Linux starts at / (root). /home holds user files, /etc holds settings, /var holds logs, /tmp holds temporary files, and /root is the root user's home.", steps: ["Type cd / then ls in the practice box below.", "Type cat /etc/hostname to read a file.", "Describe in one sentence where logs are kept."], res: ["lj", "man", "bandit"], q: [["Where do normal user home folders live?", ["/home", "/etc", "/tmp"], 0], ["Which folder holds system settings?", ["/var", "/etc", "/usr"], 1]] },
+        { slug: "permissions", title: "Permissions and chmod", body: "Each file has read (r), write (w) and execute (x) rights for the owner, the group, and others. chmod changes them.", steps: ["Create a file: touch test.txt", "Look at it: ls -l", "Remove write for others: chmod o-w test.txt"], res: ["lj", "bandit", "explain"], q: [["What does chmod 755 give the owner?", ["Read only", "Read, write and execute", "Execute only"], 1], ["Which command shows permissions?", ["ls -l", "pwd", "whoami"], 0]] },
+        { slug: "users-sudo", title: "Users and sudo", body: "whoami shows your user name. sudo runs one command with root rights. Using root only when needed protects the system.", steps: ["Type whoami in the practice box.", "Run man sudo and press q to leave.", "Write what can go wrong if everything runs as root."], res: ["man", "lj", "explain"], q: [["What does sudo do?", ["Deletes files", "Runs one command as root", "Shows the time"], 1], ["Which command shows your user name?", ["whoami", "cd", "chmod"], 0]] }
+      ]},
+      { name: "navigation-commands", level: "beginner", desc: "Moving around and using the most important commands. These are the ones you will type every day.", topics: [
+        { slug: "current-directory", title: "Current directory: pwd, cd, ls", body: "pwd shows where you are now (the current or working directory). cd moves you. ls lists what is here. .. means the folder above you.", steps: ["Type pwd in the practice box.", "Type cd /home/ioane then pwd.", "Type cd .. then pwd to go up one level."], res: ["lj", "explain", "bandit"], q: [["Which command shows your current directory?", ["pwd", "ls", "cat"], 0], ["What does cd .. do?", ["Goes up one folder", "Deletes a folder", "Goes to root"], 0]] },
+        { slug: "essential-commands", title: "Essential commands: grep, find, head, tail", body: "grep searches inside text. find searches for files. head and tail show the start or end of a file. less lets you scroll a file.", steps: ["Create a file: echo 'error here' > log.txt", "Search it: grep error log.txt", "Find files: find . -name '*.txt'"], res: ["man", "explain", "lj"], q: [["Which command searches inside files for text?", ["grep", "find", "chmod"], 0], ["Which command shows the last lines of a file?", ["head", "tail", "cat"], 1]] },
+        { slug: "processes", title: "Processes: ps, top, kill", body: "A process is a running program. ps lists processes, top shows live usage, and kill stops one by its PID (process ID).", steps: ["Run ps to list processes.", "Run top, then press q to quit.", "Start sleep 300 & and stop it with kill <PID>."], res: ["man", "lj", "explain"], q: [["Which command lists running processes?", ["ps", "cd", "touch"], 0], ["What does kill need to stop a process?", ["Its PID", "Its file name", "Its password"], 0]] },
+        { slug: "pipes-redirects", title: "Pipes and redirects: | > >>", body: "The pipe | sends one command's output into another. > writes output to a file, replacing it. >> adds to the end of a file.", steps: ["Run ls /etc | grep host", "Run echo hi > a.txt, then echo again >> a.txt", "Run cat a.txt to see both lines."], res: ["explain", "lj", "bandit"], q: [["What does | do?", ["Sends output to the next command", "Deletes output", "Runs in the background"], 0], ["What does >> do?", ["Replaces a file", "Appends to a file", "Reads a file"], 1]] }
+      ]},
+      { name: "automation", level: "intermediate", desc: "Making the computer repeat work for you.", when: "Weeks 11–16", certs: "Covered by LPIC-1 and LFCS", apply: "Scheduled scans, backups, log checks, and scripts that work across many machines.", topics: [
+        { slug: "cron-jobs", title: "Scheduled jobs with cron", body: "cron runs a command at set times. The five fields are minute, hour, day of month, month and weekday.", steps: ["Type crontab -e and pick an editor.", "Add: 0 8 * * * echo hello >> ~/hi.txt", "Check ~/hi.txt after 08:00 the next day."], res: ["man", "lj", "gnubash"], q: [["What does '0 8 * * *' mean?", ["Every 8 minutes", "Every day at 08:00", "Every 8 hours"], 1], ["Which command edits your cron jobs?", ["crontab -e", "cron -start", "ls -cron"], 0]] }
+      ], children: [
+        { name: "bash-scripting", level: "intermediate", desc: "Small programs for the Linux shell.", topics: [
+          { slug: "bash-variables", title: "Variables in bash", body: "A variable stores a value. In bash there must be no spaces around the equals sign, and $name reads the value.", steps: ["Create hello.sh with: name=\"Ioane\" then echo \"Hi $name\"", "Run it with: bash hello.sh", "Change the name and run it again."], res: ["bash", "gnubash", "atbs"], q: [["Which line is correct?", ["name = Ioane", "name=\"Ioane\"", "set name Ioane"], 1], ["How do you read a variable's value?", ["$name", "@name", "name()"], 0]] },
+          { slug: "bash-conditionals", title: "Conditionals in bash", body: "if checks a condition. The spaces inside [ ] are required because [ is a command.", steps: ["Write: if [ \"$x\" -gt 5 ]; then echo big; else echo small; fi", "Set x=3 and run it, then x=9 and run it."], res: ["gnubash", "bash", "explain"], q: [["Why do spaces inside [ ] matter?", ["They are optional", "[ is a command and needs them", "They make it faster"], 1], ["Which operator means greater than for numbers?", ["-gt", "-eq", "-lt"], 0]] },
+          { slug: "bash-functions", title: "Functions and loops in bash", body: "A function is a named block you can reuse. $1 is the first argument. A for loop repeats over a list.", steps: ["Write: greet() { echo \"hello $1\"; }", "Call it: greet Ioane", "Add: for n in 1 2 3; do greet $n; done"], res: ["gnubash", "bash", "atbs"], q: [["What does $1 hold inside a function?", ["The script name", "The first argument", "The exit code"], 1], ["Which keyword starts a loop over a list?", ["for", "loop", "repeat"], 0]] }
+        ]}
+      ]}
+    ]},
+    { name: "networking", level: "beginner", desc: "How data moves between machines. Most security work starts here.", when: "Weeks 6–10, about 1 hour a day", certs: "CompTIA Network+, Cisco CCNA (longer path)", apply: "Network support jobs, the base for pentesting, and reading traffic during incidents.", res: ["messer", "netacad", "cfl"], topics: [
+      { slug: "osi-tcpip", title: "OSI and TCP/IP models", body: "Networks are described in layers. The OSI model has seven layers. Knowing the layer of a problem tells you where to look.", steps: ["Draw seven boxes on paper and label them 1 to 7.", "Write the name of each layer from memory, then check.", "Put Wi-Fi, IP and HTTP in their layers."], res: ["cfl", "messer", "netacad"], q: [["How many layers does the OSI model have?", ["4", "5", "7"], 2], ["Which layer is IP?", ["Layer 3 (network)", "Layer 4 (transport)", "Layer 7 (application)"], 0]] },
+      { slug: "ip-subnets", title: "IP addresses and subnets", body: "An IP address identifies a device. CIDR notation such as /24 says how many addresses a network holds.", steps: ["Run ip a on Linux, or ipconfig on Windows, and find your address.", "Remember: /24 has 256 addresses, /16 has 65,536.", "Work out how many addresses a /26 holds."], res: ["messer", "cfl", "netacad"], q: [["How many addresses are in a /24?", ["24", "256", "2048"], 1], ["How many addresses are in a /26?", ["64", "32", "128"], 0]] },
+      { slug: "ports-protocols", title: "Ports and protocols", body: "A port is a numbered door on a computer. TCP and UDP are two transport protocols. Services use known ports.", steps: ["Memorise: 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS.", "Open any website and note it uses HTTPS."], res: ["messer", "cfl", "nmapbk"], q: [["Which port does HTTPS usually use?", ["80", "443", "22"], 1], ["Which port does SSH use?", ["22", "53", "3389"], 0]] },
+      { slug: "dns-http-curl", title: "DNS, HTTP and curl", body: "DNS turns names into IP addresses. HTTP carries web requests. curl sends requests from the terminal, and dig asks DNS questions.", steps: ["Run dig example.com", "Run curl -I https://example.com", "Note the status code (200 means OK)."], res: ["cfl", "netacad", "portsw"], q: [["Which command asks DNS for a name's IP?", ["dig", "ping", "ls"], 0], ["What status code means OK?", ["200", "404", "500"], 0]] },
+      { slug: "wireshark", title: "Packet capture with Wireshark", body: "Wireshark records packets on your network. Display filters such as tcp.port == 80 show only what you need.", steps: ["Install Wireshark and capture on your Wi-Fi for 30 seconds.", "Type tcp.port == 443 in the filter bar.", "Click one packet and read its layers."], res: ["wshark", "messer", "netacad"], q: [["What does a display filter do?", ["Hides packets that do not match", "Deletes packets", "Speeds up Wi-Fi"], 0], ["Which filter shows only HTTPS traffic?", ["tcp.port == 443", "tcp.port == 22", "udp.port == 53"], 0]] }
+    ]},
+    { name: "python", level: "beginner", desc: "Python for security tasks: reading logs, automating checks, writing small tools.", when: "Weeks 11–16, about 1 hour a day", certs: "PCEP (Python Institute, entry), then PCAP", apply: "Automating security checks, parsing logs, building small scanners.", res: ["pytut", "cs50p", "atbs"], topics: [
+      { slug: "py-variables", title: "Variables in Python", body: "A variable is a name that holds a value. Names are case-sensitive and cannot start with a number.", steps: ["Type python3 in a terminal to open Python.", "Type name = 'Ioane' then print(name).", "Make age = 20 and print both."], res: ["pytut", "cs50p", "atbs"], q: [["Which is a valid variable name?", ["2fast", "my_name", "my name"], 1], ["What does type(age) tell you?", ["The kind of value", "The length", "The name"], 0]] },
+      { slug: "py-conditionals", title: "Conditionals in Python", body: "if, elif and else choose what code runs. Indentation is part of the syntax.", steps: ["Write: score = 70", "Then: if score >= 50: print('pass') else: print('fail')", "Change score to 30 and run it again."], res: ["pytut", "cs50p", "atbs"], q: [["What does elif mean?", ["else if", "end if", "exit if"], 0], ["What is wrong with the code: if x: print(x)?", ["Nothing", "It needs indented body", "It needs brackets"], 1]] },
+      { slug: "py-loops", title: "Loops in Python", body: "A for loop repeats code for each item. range(3) gives 0, 1 and 2. A while loop repeats until a condition is false.", steps: ["Write: for i in range(3): print(i)", "Write a while loop that counts down from 3.", "Change range(3) to range(5) and predict the output first."], res: ["pytut", "atbs", "cs50p"], q: [["How many numbers does range(3) make?", ["3 (0, 1, 2)", "4", "2"], 0], ["When does a while loop stop?", ["When its condition is false", "After 10 loops", "Never"], 0]] },
+      { slug: "py-functions", title: "Functions in Python", body: "def creates a function. Functions let you reuse code and name a task. Parameters go in brackets, and return sends a value back.", steps: ["Write: def greet(name): return 'hi ' + name", "Call it: print(greet('Ioane'))", "Write a function that adds two numbers and returns the total."], res: ["pytut", "cs50p", "atbs"], q: [["Which keyword starts a function?", ["func", "def", "function"], 1], ["What does return do?", ["Sends a value back", "Prints a value", "Ends the program"], 0]] },
+      { slug: "py-lists-dicts", title: "Lists and dictionaries", body: "A list holds ordered items. A dictionary stores key-value pairs, such as a port number and its service name.", steps: ["Write: ports = [22, 80, 443] then print(ports[1])", "Write: services = {22: 'ssh', 80: 'http'} then print(services[22])", "Add a new port to each."], res: ["pytut", "atbs", "cs50p"], q: [["What is the index of the first item in a list?", ["0", "1", "-1"], 0], ["How do you get a value from a dictionary?", ["By its key", "By its position", "By length"], 0]] },
+      { slug: "py-files", title: "Reading files in Python", body: "open() reads or writes a file. Using with closes it for you. This is how security tools read logs.", steps: ["Create a file log.txt with two lines.", "Write: with open('log.txt') as f: print(f.read())", "Loop over the lines and print only those containing 'error'."], res: ["atbs", "pytut", "cs50p"], q: [["Why use with open(...)?", ["It closes the file automatically", "It makes it faster", "It deletes the file"], 0], ["Which method reads all text?", [".read()", ".close()", ".open()"], 0]] }
+    ]},
+    { name: "ethical-hacking", level: "advanced", desc: "Authorised security testing: find weaknesses before criminals do.", when: "Weeks 17 onwards, ongoing labs", certs: "eJPT (entry, practical), CompTIA PenTest+, PNPT (TCM Security), OSCP (OffSec, advanced)", apply: "Junior penetration tester or security analyst roles, bug bounty programmes (HackerOne, Bugcrowd) once skilled and always within the rules, and security reports.", res: ["thm", "htba", "nmapbk"], topics: [
+      { slug: "what-it-is", title: "What ethical hacking is", body: "Ethical hacking means testing a system with permission to find its weaknesses before attackers do. Permission is what makes it ethical.", steps: ["Read one news story about a company that hired ethical hackers.", "Start the TryHackMe Pre Security path (free).", "Write one sentence that starts with: Ethical hacking is..."], res: ["thm", "htba", "cfl"], q: [["What makes hacking 'ethical'?", ["Using free tools", "Having written permission", "Working at night"], 1], ["Which platform has free beginner rooms?", ["TryHackMe", "Netflix", "Excel"], 0]] },
+      { slug: "rules-of-engagement", title: "Rules of engagement", body: "A rules-of-engagement document says what you may test, when, and what to do if you find something serious.", steps: ["Create scope.txt.", "List allowed targets, dates, and what is off limits.", "Ask a friend to find one gap in it."], res: ["owasp", "cfl", "bellin"], q: [["Which belongs in a scope document?", ["Your favourite tools", "Allowed targets and dates", "Your salary"], 1], ["What should you do if you find serious damage?", ["Keep it quiet", "Report it as the scope says", "Sell it"], 1]] },
+      { slug: "recon", title: "Reconnaissance", body: "Recon means gathering information about a target. Passive recon uses public sources and never touches the target.", steps: ["Pick a domain you own, or example.com.", "Run whois example.com and dig example.com.", "Write down three facts you found."], res: ["osintf", "bellin", "cve"], q: [["Which recon is passive?", ["Port scanning", "Reading public DNS records", "Guessing logins"], 1], ["Which command asks DNS for records?", ["dig", "chmod", "tail"], 0]] },
+      { slug: "scanning-nmap", title: "Scanning with nmap", body: "nmap finds open ports and the services behind them. Scan only machines you own or legal labs.", steps: ["Install nmap: sudo apt install nmap", "Scan your own machine: nmap localhost", "Try nmap -sV localhost and read the version column."], res: ["nmapbk", "htba", "thm"], q: [["Where may you run nmap?", ["Any website you find", "Your own machine or a lab", "Your school's website"], 1], ["What does -sV do?", ["Detects service versions", "Stops the scan", "Scans Wi-Fi"], 0]] },
+      { slug: "cve-cvss", title: "CVEs and CVSS scores", body: "A CVE is a public ID for a known weakness. CVSS gives its severity from 0 to 10.", steps: ["Search any CVE number on cve.org.", "Note its CVSS score and the software affected.", "Write why a 9.8 matters more than a 4.0."], res: ["cve", "thm", "htba"], q: [["What does CVE stand for?", ["Common Vulnerabilities and Exposures", "Computer Virus Engine", "Cyber Verified Entry"], 0], ["What does a higher CVSS score mean?", ["More severe", "Newer", "Easier to read"], 0]] },
+      { slug: "web-owasp", title: "Web basics and OWASP Top Ten", body: "The OWASP Top Ten lists the most common web security risks, such as injection and broken access control.", steps: ["Read the OWASP Top Ten list.", "Do the first PortSwigger lab on access control.", "Write which risk you think is most common and why."], res: ["owasp", "portsw", "thm"], q: [["What is OWASP?", ["A free project about web security", "A type of virus", "A Linux shell"], 0], ["Which is an injection attack?", ["SQL injection", "Ping", "DNS lookup"], 0]] },
+      { slug: "privesc-basics", title: "Privilege escalation basics", body: "After getting a low-rights shell, you look for ways to gain root. GTFOBins lists Linux programs that can be abused when they have extra rights.", steps: ["Find SUID files: find / -perm -4000 2>/dev/null", "Check one result on GTFOBins.", "Write how this would help an attacker and how you would fix it."], res: ["gtfo", "htba", "thm"], q: [["What is privilege escalation?", ["Gaining higher rights", "Changing a password", "Deleting logs"], 0], ["Why should you check SUID files?", ["They can run with owner rights", "They are always safe", "They are only images"], 0]] }
+    ]},
+    { name: "osint", level: "intermediate", desc: "Open-source intelligence: using public information legally and ethically.", when: "Alongside Python, from week 11", certs: "No official entry certificate. Google Cybersecurity Certificate (Coursera) gives a general base.", apply: "Due diligence, journalism and fact-checking, threat intelligence, and investigating scams.", res: ["osintf", "bellin", "sherlk"], topics: [
+      { slug: "what-is-osint", title: "What OSINT is", body: "OSINT means collecting information from public sources, such as websites, news and public records.", steps: ["Pick a company you like.", "Write three facts from its public website.", "Write where you found each one."], res: ["bellin", "osintf", "gsearch"], q: [["Which is ethical OSINT?", ["Logging into a private account", "Reading a company's public website", "Guessing passwords"], 1], ["What should you note with every fact?", ["Its source", "Its price", "Its colour"], 0]] },
+      { slug: "search-operators", title: "Search operators", body: "site: limits results to one website. filetype: limits results to one file type. intitle: searches page titles.", steps: ["Search: site:wikipedia.org python", "Search: filetype:pdf linux guide", "Search: intitle:login site:example.com"], res: ["gsearch", "bellin", "osintf"], q: [["What does filetype:pdf do?", ["Filters results to PDF files", "Makes a PDF bigger", "Deletes PDFs"], 0], ["What does site: do?", ["Limits results to one website", "Opens a website", "Blocks websites"], 0]] },
+      { slug: "osint-tools", title: "OSINT tools", body: "Sherlock checks a username across many sites. theHarvester finds emails and domains. Shodan indexes internet-connected devices.", steps: ["Open the Sherlock README on GitHub.", "Use it only on a username you have a good reason to check.", "Name one free tool for finding domains."], res: ["sherlk", "osintf", "bellin"], q: [["Which tool checks usernames across sites?", ["Sherlock", "nmap", "Wireshark"], 0], ["Which tool indexes internet-connected devices?", ["Shodan", "Sherlock", "Bash"], 0]] },
+      { slug: "osint-ethics", title: "Ethics and the law", body: "Public does not mean unlimited. Privacy laws and each website's terms still apply. Never impersonate people or access private data.", steps: ["Write one rule you will always follow in OSINT.", "Read one Bellingcat guide on ethics.", "Explain why 'it was public' is not enough."], res: ["bellin", "osintf", "gsearch"], q: [["Is all public information fair to use however you like?", ["Yes", "No, laws and terms still apply", "Only on weekends"], 1], ["Which is not allowed?", ["Reading a public site", "Logging into someone else's account", "Using a public search engine"], 1]] }
+    ]},
+    { name: "side-quests", level: "beginner", desc: "Optional practice you build yourself: virtual machines, a home lab, and safe habits. These make everything above real. Do them once you are comfortable with the linux area.", when: "Any time after week 5, about 2 hours a weekend", certs: "None required. This practice supports CompTIA Linux+ and Security+ study.", apply: "Building and explaining a home lab is one of the first things employers ask about for junior security jobs.", res: ["vbox", "kali", "meta2"], topics: [
+      { slug: "virtual-machines", title: "Virtual machines with VirtualBox", body: "A virtual machine (VM) is a computer running inside your computer. You can break it safely, take a snapshot, and restore it later.", steps: ["Download VirtualBox from virtualbox.org and install it.", "Download an Ubuntu ISO from ubuntu.com and create a VM with 4 GB RAM.", "Start the VM and note which computer is the host and which is the guest."], res: ["vbox", "lj", "netacad"], q: [["What is a virtual machine?", ["A computer running inside another one", "A type of virus", "A Wi-Fi router"], 0], ["Why take a snapshot?", ["To restore the VM to a saved state", "To make the VM faster", "To delete Linux"], 0]] },
+      { slug: "kali-linux", title: "Kali Linux and your first lab", body: "Kali Linux is a free Linux system with many security tools already installed. Use it as your attacker machine in a lab.", steps: ["Download the Kali VirtualBox image from kali.org.", "Log in and run whoami.", "Run ip a and write down your lab IP address."], res: ["kali", "thm", "htba"], q: [["What is Kali Linux mainly used for?", ["Security testing and learning", "Office documents", "Gaming"], 0], ["Which command shows your IP address?", ["ip a", "whoami", "cd"], 0]] },
+      { slug: "home-lab", title: "Build a home lab", body: "A home lab is two or more VMs on a private network: an attacker machine (Kali) and a deliberately vulnerable target (Metasploitable 2). Keep it isolated from your home network.", steps: ["Create a second VM and load Metasploitable 2 (free, intentionally vulnerable).", "In VirtualBox, set both VMs to Host-only or Internal network.", "From Kali, run nmap against the target's IP address."], res: ["meta2", "nmapbk", "nc"], q: [["Why should a lab use a private network?", ["So practice attacks do not reach real systems", "To make it faster", "It is required by law"], 0], ["What is Metasploitable 2?", ["An intentionally vulnerable target for practice", "A paid antivirus", "A Linux desktop"], 0]] },
+      { slug: "lab-habits", title: "Safe lab habits", body: "Take a snapshot before every exercise. Never connect a practice VM to someone else's network or to a real service.", steps: ["Write your lab rules in a file called lab-rules.txt.", "Take a snapshot now and name it clean-start.", "Restore it after an exercise and check everything still works."], res: ["vbox", "lj", "thm"], q: [["When should you take a snapshot?", ["Before each exercise", "Never", "Only at night"], 0], ["Who should you practise on?", ["Any website", "Only machines you own or legal labs", "Your friends' computers"], 1]] }
+    ]},
+  ]
+};
+
+const ALL = [];
+(function collect(node, path) {
+  (node.topics || []).forEach(t => ALL.push({ topic: t, key: path + "/" + t.slug, folder: path }));
+  (node.children || []).forEach(c => collect(c, path + "/" + c.name));
+})(TREE, "/hacker-path");
+
+const KEY = "hacker-path-v4";
+let saved;
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+saved.done = saved.done || {}; saved.notes = saved.notes || {}; saved.xp = saved.xp || 0;
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function srcLinks(keys) {
+  const ul = el("ul", "plain");
+  keys.forEach(k => { const [name, url] = SRC[k]; const li = el("li"); const a = el("a", null, name); a.href = url; a.target = "_blank"; a.rel = "noopener"; li.appendChild(a); ul.appendChild(li); });
+  return ul;
+}
+function items(node, path) { const out = []; (function walk(n, p) { (n.topics || []).forEach(t => out.push({ topic: t, key: p + "/" + t.slug, folder: p })); (n.children || []).forEach(c => walk(c, p + "/" + c.name)); })(node, path); return out; }
+const doneCount = list => list.filter(x => saved.done[x.key]).length;
+const levelTag = lv => lv ? el("span", "lv " + lv, lv) : null;
+
+const openFolders = new Set(["/hacker-path"]);
+let sel = { type: "folder", node: TREE, path: "/hacker-path" };
+const solvedState = {};
+
+function renderTree() { document.getElementById("tree").replaceChildren(build(TREE, "/hacker-path", 0)); }
+function build(node, path, depth) {
+  const li = el("li");
+  const all = items(node, path);
+  const isOpen = openFolders.has(path);
+  const btn = el("button", "row");
+  btn.style.paddingLeft = (8 + depth * 16) + "px";
+  btn.setAttribute("aria-expanded", String(isOpen));
+  btn.textContent = (isOpen ? "▾ " : "▸ ") + node.name + "/";
+  if (node.level) btn.appendChild(levelTag(node.level));
+  btn.appendChild(el("span", "count", doneCount(all) + "/" + all.length));
+  if (sel.type === "folder" && sel.path === path) btn.classList.add("active");
+  btn.onclick = () => {
+    if (isOpen && sel.type === "folder" && sel.path === path) openFolders.delete(path); else openFolders.add(path);
+    sel = { type: "folder", node, path }; render();
+  };
+  li.appendChild(btn);
+  if (isOpen) {
+    const sub = el("ul");
+    (node.children || []).forEach(c => sub.appendChild(build(c, path + "/" + c.name, depth + 1)));
+    (node.topics || []).forEach(t => {
+      const key = path + "/" + t.slug;
+      const b = el("button", "row file");
+      b.style.paddingLeft = (8 + (depth + 1) * 16) + "px";
+      b.textContent = (saved.done[key] ? "✓ " : "· ") + t.slug + ".md";
+      if (sel.type === "topic" && sel.key === key) b.classList.add("active");
+      b.onclick = () => { sel = { type: "topic", topic: t, key, folder: path }; render(); };
+      sub.appendChild(b);
+    });
+    li.appendChild(sub);
+  }
+  return li;
+}
+
+function renderHeader() {
+  const level = Math.floor(saved.xp / 60) + 1;
+  document.getElementById("overall").textContent = "Level " + level + " · " + saved.xp + " XP · " + doneCount(ALL) + " of " + ALL.length + " topics complete";
+}
+
+function terminal() {
+  const wrap = el("div", "term");
+  const out = el("pre", "out", "Practice box. Type help and press Enter.");
+  const line = el("div", "line");
+  const prompt = el("span", "prompt");
+  const inp = el("input");
+  inp.setAttribute("aria-label", "terminal command");
+  line.append(prompt, inp);
+  wrap.append(out, line);
+  const fs = { etc: { hostname: "ubuntu-lab" }, home: { ioane: { "notes.txt": "Practise only on machines you own." } }, tmp: {}, root: {} };
+  let cwd = ["home", "ioane"];
+  const resolve = p => { const parts = p.startsWith("/") ? [] : cwd.slice(); p.split("/").filter(Boolean).forEach(s => { if (s === "..") parts.pop(); else if (s !== ".") parts.push(s); }); return parts; };
+  const node = parts => { let n = fs; for (const s of parts) { if (!n || typeof n !== "object" || !(s in n)) return undefined; n = n[s]; } return n; };
+  const run = (cmd, arg) => {
+    switch (cmd) {
+      case "": return "";
+      case "help": return "Commands: pwd, ls, cd, cat, whoami, echo, clear";
+      case "pwd": return "/" + cwd.join("/");
+      case "whoami": return "ioane";
+      case "echo": return arg;
+      case "clear": return null;
+      case "ls": { const n = node(resolve(arg)); if (n === undefined) return "ls: no such folder"; if (typeof n === "string") return arg; return Object.keys(n).join("  ") || "(empty)"; }
+      case "cd": { const p = resolve(arg || "/home/ioane"); const n = node(p); if (!n || typeof n !== "object") return "cd: no such folder"; cwd = p; return ""; }
+      case "cat": { const n = node(resolve(arg)); return typeof n === "string" ? n : "cat: not a readable file"; }
+      default: return cmd + ": command not found (try help)";
+    }
+  };
+  const showPrompt = () => { prompt.textContent = "ioane@lab:/" + cwd.join("/") + "$"; };
+  showPrompt();
+  inp.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const text = inp.value.trim();
+    const [cmd, ...rest] = text.split(/\s+/);
+    const shown = prompt.textContent + " " + text;
+    const res = run(cmd || "", rest.join(" "));
+    if (res === null) out.textContent = ""; else out.textContent += "\n" + shown + "\n" + res;
+    inp.value = ""; showPrompt(); out.scrollTop = out.scrollHeight;
+  });
+  return wrap;
+}
+
+function quizBlock(t, key) {
+  const wrap = el("div", "quiz");
+  const solved = solvedState[key] || (solvedState[key] = t.q.map(() => !!saved.done[key]));
+  const status = el("div", "feedback", saved.done[key] ? "Complete. Both answers were right." : "Get both questions right to complete this topic.");
+  t.q.forEach((qq, qi) => {
+    const box = el("div", "qbox");
+    box.appendChild(el("p", null, (qi + 1) + ". " + qq[0]));
+    qq[1].forEach((optText, oi) => {
+      const b = el("button", "opt", optText);
+      if (solved[qi]) { b.disabled = true; if (oi === qq[2]) b.classList.add("right"); }
+      b.onclick = () => {
+        if (solved[qi]) return;
+        if (oi === qq[2]) {
+          solved[qi] = true; b.classList.add("right");
+          status.textContent = "Correct!";
+          if (solved.every(Boolean) && !saved.done[key]) { saved.done[key] = true; saved.xp += 20; persist(); render(); }
+        } else {
+          b.classList.add("wrong"); b.disabled = true;
+          status.textContent = "Not quite. Try another answer, or reread the guide.";
+        }
+      };
+      box.appendChild(b);
+    });
+    wrap.appendChild(box);
+  });
+  wrap.appendChild(status);
+  return wrap;
+}
+
+function renderMain() {
+  const main = document.getElementById("main");
+  main.replaceChildren();
+
+  if (sel.type === "folder") {
+    const node = sel.node, path = sel.path;
+    const all = items(node, path);
+    const done = doneCount(all);
+    const pct = all.length ? Math.round(done / all.length * 100) : 0;
+    main.appendChild(el("div", "crumb", path));
+    const h = el("h1", null, node.name); if (node.level) h.appendChild(document.createTextNode(" ")), h.appendChild(levelTag(node.level));
+    main.appendChild(h);
+    main.appendChild(el("p", "desc", node.desc || ""));
+    const bar = el("div", "bar"); const fill = el("span"); fill.style.width = pct + "%"; bar.appendChild(fill); main.appendChild(bar);
+    main.appendChild(el("p", "badge", all.length && done === all.length ? "🏆 Area complete. Well done!" : pct + "% complete"));
+
+    if (node.roadmap) { main.appendChild(el("h3", null, "Recommended order and timing")); const ol = el("ol", "steps"); node.roadmap.forEach(r => ol.appendChild(el("li", null, r))); main.appendChild(ol); }
+    if (node.tips) { main.appendChild(el("h3", null, "How to learn this well")); const ul = el("ul", "plain"); node.tips.forEach(tx => ul.appendChild(el("li", null, tx))); main.appendChild(ul); }
+    if (node.videos) { main.appendChild(el("h3", null, "Free YouTube courses (search these names)")); const ul = el("ul", "plain"); node.videos.forEach(([n, u]) => { const li = el("li"); const a = el("a", null, n); a.href = u; a.target = "_blank"; a.rel = "noopener"; li.appendChild(a); ul.appendChild(li); }); main.appendChild(ul); }
+    if (node.when || node.certs || node.apply) {
+      const dl = el("dl", "info");
+      [["When to study", node.when], ["Certificates", node.certs], ["What you can do", node.apply]].forEach(([k, v]) => { if (v) { dl.appendChild(el("dt", null, k)); dl.appendChild(el("dd", null, v)); } });
+      main.appendChild(el("h3", null, "Plan"));
+      main.appendChild(dl);
+    }
+    if (node.res) { main.appendChild(el("h3", null, "Where to learn")); main.appendChild(srcLinks(node.res)); }
+    if (node.terminal) { main.appendChild(el("h3", null, "Try it: practice box")); main.appendChild(terminal()); }
+
+    main.appendChild(el("h3", null, "Topics"));
+    const list = el("div", "list");
+    all.forEach(it => {
+      const b = el("button", "item");
+      b.appendChild(el("span", null, it.topic.title));
+      b.appendChild(el("span", "state" + (saved.done[it.key] ? " done" : ""), saved.done[it.key] ? "complete ✓" : "not yet"));
+      b.onclick = () => { sel = { type: "topic", topic: it.topic, key: it.key, folder: it.folder }; render(); };
+      list.appendChild(b);
+    });
+    main.appendChild(list);
+    return;
+  }
+
+  const t = sel.topic, key = sel.key;
+  main.appendChild(el("div", "crumb", key + ".md"));
+  main.appendChild(el("h1", null, t.title));
+  main.appendChild(el("p", "desc", t.body));
+  main.appendChild(el("h3", null, "Beginner guide"));
+  const ol = el("ol", "steps"); t.steps.forEach(s => ol.appendChild(el("li", null, s))); main.appendChild(ol);
+  main.appendChild(el("h3", null, "Three free sources"));
+  main.appendChild(srcLinks(t.res));
+  main.appendChild(el("h3", null, "Test (both must be right)"));
+  main.appendChild(quizBlock(t, key));
+  main.appendChild(el("h3", null, "My notes"));
+  const ta = el("textarea"); ta.placeholder = "What you learned, commands you tried, and questions you still have.";
+  ta.value = saved.notes[key] || ""; ta.oninput = () => { saved.notes[key] = ta.value; persist(); };
+  main.appendChild(ta);
+
+  const i = ALL.findIndex(x => x.key === key);
+  const nav = el("div", "nav");
+  if (i > 0) { const p = el("button", null, "← previous"); p.onclick = () => { sel = { type: "topic", ...ALL[i - 1] }; render(); }; nav.appendChild(p); }
+  if (i < ALL.length - 1) { const n = el("button", null, "next →"); n.onclick = () => { sel = { type: "topic", ...ALL[i + 1] }; render(); }; nav.appendChild(n); }
+  main.appendChild(nav);
+}
+
+function render() { renderHeader(); renderTree(); renderMain(); }
+render();
+</script>
+</body>
+</html>
